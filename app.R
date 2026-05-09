@@ -1,5 +1,5 @@
 # ----------------------------------------------------
-# Full Shiny App: Dose–Response Meta-Analysis with Advanced Features
+# Full Shiny App: Dose-Response Meta-Analysis with Advanced Features
 # (Meta-regression, Custom Spline, and Prediction Intervals)
 # ----------------------------------------------------
 
@@ -79,7 +79,7 @@ make_data_summary <- function(dat) {
 # UI
 # ---------------------------
 ui <- bs4DashPage(
-  header = bs4DashNavbar(title = "Dose–Response Meta-Analysis App"),
+  header = bs4DashNavbar(title = "Dose-Response Meta-Analysis App"),
   sidebar = bs4DashSidebar(
     skin = "light",
     bs4SidebarMenu(
@@ -331,10 +331,10 @@ id,dose,logrr,se,type,cases,n
         tabName = "about",
         fluidRow(
           box(title = "About This App", width = 12, status = "info", solidHeader = TRUE,
-              HTML("<h3>Dose–Response Meta-Analysis App</h3>
+              HTML("<h3>Dose-Response Meta-Analysis App</h3>
                     <p>This app implements dose–response meta-analysis using the dosresmeta package.
                     It fits linear, quadratic, and restricted cubic spline models and includes advanced analyses such as meta‐regression and custom spline modeling.
-                    Developed by [Your Name].</p>")
+                    Developed by Mahmood Ahmad.</p>")
           )
         )
       ),
@@ -368,7 +368,6 @@ id,dose,logrr,se,type,cases,n
               helpText("Removes each study in turn, refits the linear model, and records the 'dose' coefficient."),
               actionButton("runLoo", "Run Leave-One-Out"),
               verbatimTextOutput("looResults"),
-              div(style = "display:none;", textInput("dummyLOOTxt", "", value = "")),
               
               tags$hr(),
               h4("Meta-Regression Analysis"),
@@ -398,8 +397,10 @@ id,dose,logrr,se,type,cases,n
 # Server
 # ---------------------------
 server <- function(input, output, session) {
+  subgroup_results_text <- reactiveVal("")
+  loo_results_text <- reactiveVal("")
   
-  # Reactive Data: Load uploaded CSV or built-in dataset.
+  # Reactive data: Load uploaded CSV or built-in dataset.
   dataInput <- reactive({
     if (is.null(input$file)) {
       data("alcohol_cvd", package = "dosresmeta")
@@ -985,11 +986,10 @@ server <- function(input, output, session) {
         txt <- paste0(txt, "[Spline] Not enough data or error.\n")
       txt <- paste0(txt, "------------------------------------\n")
     }
-    updateTextInput(session, "dummySubgroupTxt", value = txt)
+    subgroup_results_text(txt)
   })
   
-  output$subgroupResults <- renderText({ input$dummySubgroupTxt })
-  observe({ if(is.null(input$dummySubgroupTxt)) updateTextInput(session, "dummySubgroupTxt", value = "") })
+  output$subgroupResults <- renderText({ subgroup_results_text() })
   outputOptions(output, "subgroupResults", suspendWhenHidden = FALSE)
   
   # 3. Quartile-Based Analysis
@@ -1081,11 +1081,10 @@ server <- function(input, output, session) {
     results_df <- do.call(rbind, results)
     row.names(results_df) <- NULL
     txt <- capture.output(print(results_df))
-    updateTextInput(session, "dummyLOOTxt", value = paste(txt, collapse = "\n"))
+    loo_results_text(paste(txt, collapse = "\n"))
   })
   
-  output$looResults <- renderText({ input$dummyLOOTxt })
-  observe({ if(is.null(input$dummyLOOTxt)) updateTextInput(session, "dummyLOOTxt", value = "") })
+  output$looResults <- renderText({ loo_results_text() })
   outputOptions(output, "looResults", suspendWhenHidden = FALSE)
   
   # 6. Meta-Regression Analysis (Extra Moderator(s))
